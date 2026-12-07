@@ -12,7 +12,17 @@ Software, mit der der Administrator einer Hochschule Geräte (z. B. Laser-Cutter
 
 ## Installation
 
- (Tom)_
+Benötigt: Python 3.14 und Git.
+
+1. Repository klonen: `git clone https://github.com/DiLodl/Case_Study-Algo_Data---TR-DL.git` und danach `cd Case_Study-Algo_Data---TR-DL`
+2. Virtuelle Umgebung anlegen und aktivieren
+   - Mac: `python3 -m venv .venv` und `source .venv/bin/activate`
+   - Windows: `python -m venv .venv` und `.venv\Scripts\activate`
+3. Pakete installieren: `pip install -r requirements.txt`
+4. App starten: `streamlit run src/user_interface.py` (öffnet sich im Browser, beenden mit Ctrl + C)
+5. Tests ausführen: `python -m unittest discover -s tests -p "test_*.py"`
+
+Die Datenbank `src/database.json` wird beim ersten Start automatisch angelegt und ist nicht im Repository. Zum Ausprobieren zuerst einen Nutzer anlegen, dann ein Gerät. `main.py` ist die erste streamlit-App aus dem Setup.
 
 ## Aufbau
 
