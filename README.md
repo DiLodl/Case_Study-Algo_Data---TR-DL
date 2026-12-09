@@ -26,4 +26,13 @@ Die Datenbank `src/database.json` wird beim ersten Start automatisch angelegt un
 
 ## Aufbau
 
- (Tom)_
+Drei Schichten, jede Schicht greift nur auf die darunterliegende zu:
+
+| Schicht | Dateien |
+|---|---|
+| User-Interface | `src/user_interface.py`, `src/ui_users.py`, `src/ui_devices.py` |
+| Business Logic | `src/users.py` (Klasse `User`), `src/devices.py` (Klasse `Device`) |
+| Datenbank | TinyDB mit `src/database.json`, `src/serializer.py` für Datumswerte |
+
+- Ein Gerät wird über seine **Inventarnummer** (`id`) gespeichert und gesucht, nicht über den Namen. So können zwei Geräte gleich heißen, und Umbenennen legt keinen zweiten Eintrag an.
+- Ein Gerät speichert nur die **E-Mail (ID) des verantwortlichen Nutzers**, nicht das ganze User-Objekt, weil JSON keine Objekte speichern kann.
