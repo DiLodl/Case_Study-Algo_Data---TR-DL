@@ -1,6 +1,7 @@
 import streamlit as st
 
 from devices import Device
+from maintenance_service import MaintenanceService
 from users import User
 
 
@@ -50,6 +51,7 @@ def run():
             labels = [f"{d.id} - {d.name}" for d in devices]
             choice = st.selectbox("Gerät auswählen", labels)
             device = devices[labels.index(choice)]
+            planned = MaintenanceService.next_maintenance(device) or device.next_maintenance
 
             with st.form("form_device_edit"):
                 st.write(f"Inventarnummer: {device.id}")
@@ -58,7 +60,7 @@ def run():
                                            index=user_ids.index(device.responsible_person))
                 end_of_life = st.date_input("End of Life", value=device.end_of_life)
                 first_maintenance = st.date_input("Erste Wartung", value=device.first_maintenance)
-                next_maintenance = st.date_input("Nächste Wartung", value=device.next_maintenance)
+                next_maintenance = st.date_input("Nächste Wartung", value=planned)
                 interval = st.number_input("Wartungsintervall (Tage)", min_value=1, step=1,
                                            value=device.maintenance_interval)
                 cost = st.number_input("Kosten pro Wartung (€)", min_value=0.0, step=10.0,
@@ -72,7 +74,8 @@ def run():
                 device.set_responsible_person(responsible)
                 device.end_of_life = end_of_life
                 device.first_maintenance = first_maintenance
-                device.next_maintenance = next_maintenance
+                if next_maintenance != planned:  # Admin hat den Termin verschoben
+                    device.next_maintenance = next_maintenance
                 device.set_maintenance_interval(interval)
                 device.set_maintenance_cost(cost)
                 device.store_data()
@@ -82,7 +85,7 @@ def run():
     devices = Device.find_all()
     if devices:
         st.dataframe([{"ID": d.id, "Name": d.name, "Verantwortlich": d.responsible_person,
-                       "Nächste Wartung": d.next_maintenance, "End of Life": d.end_of_life}
+                       "Nächste Wartung": MaintenanceService.next_maintenance(d), "End of Life": d.end_of_life}
                       for d in devices], hide_index=True)
     else:
         st.write("Noch keine Geräte angelegt.")
