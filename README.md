@@ -1,8 +1,12 @@
-# Case Study I – Geräte-Verwaltung an einer Hochschule
+# Case Study – Geräte-Verwaltung an einer Hochschule
 
 Team: Darius, Tom · LV Algorithmen & Datenstrukturen
 
-Software, mit der der Administrator einer Hochschule Geräte (z. B. Laser-Cutter, 3D-Drucker) und Nutzer verwaltet. Case Study I enthält die **Nutzer-Verwaltung** (Nutzer anlegen) und die **Geräte-Verwaltung** (Gerät anlegen, Gerät ändern). Reservierungen und Wartungen folgen in Case Study II.
+Software, mit der der Administrator einer Hochschule Geräte (z. B. Laser-Cutter, 3D-Drucker) und Nutzer verwaltet. Case Study I enthält die Nutzer- und die Geräte-Verwaltung. Case Study II ergänzt:
+
+- **Reservierungssystem:** Reservierungen eintragen, austragen und anzeigen, ohne Überschneidungen. Dazu eine Warteschlange pro Gerät (first-come-first-serve).
+- **Wartungs-Management:** nächste Wartungstermine und Wartungskosten pro Quartal. Den Termin plant die Software, der Administrator kann ihn unter „Gerät ändern“ verschieben.
+- **Refactoring:** Singleton für die Datenbank, gemeinsame Basisklasse, Service-Klassen.
 
 ## UI-Mockup
 
@@ -30,9 +34,12 @@ Drei Schichten, jede Schicht greift nur auf die darunterliegende zu:
 
 | Schicht | Dateien |
 |---|---|
-| User-Interface | `src/user_interface.py`, `src/ui_users.py`, `src/ui_devices.py` |
-| Business Logic | `src/users.py` (Klasse `User`), `src/devices.py` (Klasse `Device`) |
-| Datenbank | TinyDB mit `src/database.json`, `src/serializer.py` für Datumswerte |
+| User-Interface | `src/user_interface.py`, `src/ui_users.py`, `src/ui_devices.py`, `src/ui_reservations.py`, `src/ui_maintenance.py` |
+| Business Logic | Klassen: `src/users.py`, `src/devices.py`, `src/reservations.py`, `src/waiting_list.py` mit der Basisklasse `src/serializable.py` · Services: `src/reservation_service.py`, `src/waiting_list_service.py`, `src/maintenance_service.py` |
+| Datenbank | TinyDB mit `src/database.json`, Zugang über `src/database.py`, `src/serializer.py` für Datumswerte |
 
-- Ein Gerät wird über seine **Inventarnummer** (`id`) gespeichert und gesucht, nicht über den Namen. So können zwei Geräte gleich heißen, und Umbenennen legt keinen zweiten Eintrag an.
-- Ein Gerät speichert nur die **E-Mail (ID) des verantwortlichen Nutzers**, nicht das ganze User-Objekt, weil JSON keine Objekte speichern kann.
+- **`DatabaseConnector` ist ein Singleton:** Es gibt nur eine Verbindung zur Datenbank, und der Pfad steht nur an einer Stelle.
+- **`Serializable` ist eine abstrakte Basisklasse:** Speichern, Löschen und Suchen stehen nur einmal im Code.
+- **Service-Klassen** enthalten die Regeln, die mehrere Objekte betreffen, z. B. die Prüfung auf Überschneidungen.
+- Geräte werden über die **Inventarnummer** gespeichert. Reservierungen und Geräte speichern nur die **IDs** anderer Objekte, weil JSON keine Objekte speichern kann.
+- Die nächste Wartung wird mit einer Formel berechnet statt mit einer Schleife, das braucht pro Gerät O(1).
