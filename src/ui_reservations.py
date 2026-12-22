@@ -3,6 +3,7 @@ import streamlit as st
 from devices import Device
 from reservation_service import ReservationService
 from users import User
+from waiting_list_service import WaitingListService
 
 
 def run():
@@ -49,3 +50,25 @@ def run():
         if st.button("Reservierung austragen"):
             reservations[reservation_labels.index(selected)].delete()
             st.rerun()  # Seite neu laden, damit die Tabelle stimmt
+
+    # Warteschlange (first-come-first-serve)
+    st.subheader(f"Warteschlange für {device.name}")
+    with st.form("form_waiting_list_new"):
+        waiting_user_id = st.selectbox("Nutzer", [u.id for u in users])
+        waiting_submitted = st.form_submit_button("In Warteschlange eintragen")
+
+    if waiting_submitted:
+        try:
+            WaitingListService.enqueue(waiting_user_id, device.id)
+        except ValueError as error:
+            st.error(str(error))
+
+    queue = WaitingListService.get_queue(device.id)
+    if not queue:
+        st.write("Die Warteschlange ist leer.")
+    else:
+        st.dataframe([{"Platz": i, "Nutzer": e.user_id} for i, e in enumerate(queue, start=1)],
+                     hide_index=True)
+        if st.button("Ersten aus der Warteschlange nehmen"):
+            WaitingListService.dequeue(device.id)
+            st.rerun()
