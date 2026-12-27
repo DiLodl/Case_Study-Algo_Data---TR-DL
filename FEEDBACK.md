@@ -1,0 +1,6 @@
+- Es gibt 3 Datein die das UI beinhalten. In README.md ist nicht klar angegeben, wie das Projekt korrekt gestartet wird. Ich habe erwartet, dass `main.py` oder `mockup_ui.py` das UI beinhalten und nicht `src/user_interface.py`. Hier eine klarere Darstellung notwendig!
+- Die E-Mail Validierung ist so nicht korrekt implementiert. @ ist eine korrekte E-Mail. Nutzen sie RegEx für die Prüfung. 
+- Vererbung, 3-Schichten Modell und Singleton korrekt implementiert. 
+- 3-Schichten auch in Ordner-Struktur darstellen. `src/` mit Unterordnern für die 3-Schichten.
+- In `devices` wird nicht geprüft, ob der User existiert. Diese Logik sollte nicht in der UI implementiert werden. Die UI ermöglicht es nicht, dass hier kein User angegeben wird, jedoch kann solche NICHT-Prüfung in einer größeren Implementierung zu einem Fehler führen, das das UI davon ausgeht, dass es geprüft wird.
+- 
